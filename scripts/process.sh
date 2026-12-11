@@ -22,9 +22,9 @@ FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --header='$header'"
 ps_selected=$(printf "$content" | eval "$TMUX_FZF_BIN $TMUX_FZF_OPTIONS")
 [[ -z "$ps_selected" ]] && exit
 pid=$(echo "$ps_selected" | awk -F ' ' '{print $2}')
-user=$(echo "$ps_selected" | awk -F ' ' '{print $1}')
-_kill() { #{{{ _kill SIG PID USER
-    if [[ "$3" == "$(whoami)" ]]; then
+uid=$(ps --no-headers -l -p ${pid} | awk -F ' ' '{print $3}')
+_kill() { #{{{ _kill SIG PID UID
+    if [[ "$3" == "$(id -u)" ]]; then
         kill -s $1 $2
     else
         if [ -x "$(command -v sudo)" ]; then
@@ -47,17 +47,17 @@ if [[ "$action" == "display" ]]; then
 elif [[ "$action" == "tree" ]]; then
     pstree -p "$pid"
 elif [[ "$action" == "terminate" ]]; then
-    _kill TERM $pid $user
+    _kill TERM $pid $uid
 elif [[ "$action" == "kill" ]]; then
-    _kill KILL $pid $user
+    _kill KILL $pid $uid
 elif [[ "$action" == "interrupt" ]]; then
-    _kill INT $pid $user
+    _kill INT $pid $uid
 elif [[ "$action" == "continue" ]]; then
-    _kill CONT $pid $user
+    _kill CONT $pid $uid
 elif [[ "$action" == "stop" ]]; then
-    _kill STOP $pid $user
+    _kill STOP $pid $uid
 elif [[ "$action" == "quit" ]]; then
-    _kill QUIT $pid $user
+    _kill QUIT $pid $uid
 elif [[ "$action" == "hangup" ]]; then
-    _kill HUP $pid $user
+    _kill HUP $pid $uid
 fi
