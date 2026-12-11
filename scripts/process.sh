@@ -24,7 +24,7 @@ ps_selected=$(printf "$content" | eval "$TMUX_FZF_BIN $TMUX_FZF_OPTIONS")
 pid=$(echo "$ps_selected" | awk -F ' ' '{print $2}')
 uid=$(ps --no-headers -l -p ${pid} | awk -F ' ' '{print $3}')
 _kill() { #{{{ _kill SIG PID UID
-    if [[ "$3" == "$(id -u)" ]]; then
+    if [ $3 = $(id -u) ]; then
         kill -s $1 $2
     else
         if [ -x "$(command -v sudo)" ]; then
